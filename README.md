@@ -79,7 +79,9 @@ Puis `npm test` : identifiants en double, corrections manquantes, quiz trop cour
 
 - Vidéos : il faut une connexion. Une vidéo retirée par sa chaîne ne se lira plus, mais ses questions resteront.
 
-- Voix : synthèse vocale du téléphone. La voix canadienne est rarement fournie, l'app utilise alors une voix américaine. L'audio s'interrompt si l'écran est verrouillé.
+- Voix : un enregistrement par réplique, dans `public/voix`, fabriqué sur ordinateur avec Kokoro (modèle libre, licence Apache 2.0). Rien à installer sur le téléphone. Il n'a ni accent canadien ni australien : des voix américaines et britanniques les remplacent. La voix de l'appareil ne sert que de secours. Après avoir changé un texte lu à voix haute : `npm install --no-save kokoro-js`, puis `npm run voix` (ffmpeg requis).
+- Site en ligne : `npm run preview`, puis copier `cap990-apercu.html` (renommé `index.html`) et le dossier `public/voix` (renommé `voix`) sur la branche `gh-pages`.
+- L'audio s'interrompt si l'écran est verrouillé.
 - Part 1 : illustrations, pas de photographies.
 - Un seul examen complet : repassé, il surestime le niveau (le rapport le signale).
 - Cap 990 est indépendant. TOEIC est une marque déposée d'ETS, qui n'a ni produit ni approuvé ce contenu.

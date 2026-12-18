@@ -17,6 +17,7 @@ App mobile de préparation au TOEIC Listening & Reading (objectif 990). React Na
 - Points Nilo : départ à 500, une évolution tous les 50 points, jamais de baisse. Barème dans `src/engine/points.ts`. Ne pas les confondre avec le score TOEIC estimé.
 - Bases (`src/content/basics`) : trois niveaux par leçon, correction pour chaque mauvaise réponse. Vidéos (`src/content/videos`) : 10 à 20 questions écrites d'après la transcription, lecteur officiel YouTube, rien de copié.
 - Un défi du jour ne doit pas changer en cours de journée : le choisir d'après les données de la veille.
+- Audio : chaque réplique a son MP3 dans `public/voix`. Après avoir changé un texte lu à voix haute, lancer `npm run voix` ; un test vérifie qu'il n'en manque pas.
 - Navigation : React Navigation (choix voulu, pas Expo Router). Couleurs et polices : `src/ui/kit.tsx`.
 - Les clés secrètes vont dans les secrets Supabase, jamais dans `.env` (variables `EXPO_PUBLIC_` visibles dans l'app).
 - Les données déjà enregistrées doivent rester lisibles : si le format de `src/store.ts` change, augmenter `version` et écrire une migration.
@@ -24,5 +25,5 @@ App mobile de préparation au TOEIC Listening & Reading (objectif 990). React Na
 ## État
 Fait : 7 parties, coach local, fiches, examen blanc, endurance, gamification, rappels, parcours des bases, vidéos avec quiz, évolutions de Nilo, affichage ordinateur.
 Écrit mais jamais déployé : `supabase/` (comptes, synchronisation, coach IA, générateur Part 5).
-Vérifié dans un navigateur (téléphone, tablette, ordinateur). Jamais testé : sur un vrai téléphone, avec de vraies voix, ni le lecteur vidéo natif (`src/ui/Video.tsx`).
-Suite : essai sur téléphone, deuxième examen, voix enregistrées, calibrage du score.
+Vérifié dans un navigateur (téléphone, tablette, ordinateur). Jamais testé : sur un vrai téléphone, ni le lecteur vidéo natif (`src/ui/Video.tsx`).
+Suite : essai sur téléphone, deuxième examen, calibrage du score.

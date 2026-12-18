@@ -1,6 +1,9 @@
 import * as Speech from 'expo-speech';
 import type { Accent, Line, Voice } from '../types';
-/** Lecteur ligne par ligne : une voix par interlocuteur, quatre accents.
+import { clipKey, spoken } from '../engine/voice';
+import { playClip, prefetchClip, stopClip } from './clips';
+/** Lecteur ligne par ligne : une voix par interlocuteur.
+ *  Chaque réplique a son enregistrement (voir scripts/voix.mjs). La voix de l'appareil ne sert que de secours.
  *  Pause et reprise se font au début de la réplique en cours (la pause native n'existe pas sur Android). */
 const LANG: Record<Accent, string[]> = { us: ['en-US'], gb: ['en-GB'], ca: ['en-CA', 'en-US'], au: ['en-AU', 'en-GB'] };
 const MALE = /\b(aaron|alex|arthur|daniel|fred|gordon|guy|james|lee|liam|nathan|oliver|reed|rishi|rocko|ryan|thomas|tom|william|david|mark|george|male)\b/i;
@@ -9,8 +12,8 @@ const ANDROID_MALE = /(iol|iom|tpd|sfg#male|gbb|gbd|rjs|aub|aud)/i;
 const ODD = /\b(bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|junior|ralph|kathy|grandma|grandpa|eddy)\b/i;
 let voices: Speech.Voice[] | null = null; const cache = new Map<Voice, { voice?: string; language: string; pitch: number }>();
 export async function loadVoices() { try { voices = (await Promise.race([Speech.getAvailableVoicesAsync(), new Promise<Speech.Voice[]>(r => setTimeout(() => r([]), 2500))])).filter(v => /^en/i.test(v.language) && !ODD.test(v.name)); cache.clear(); } catch { voices = []; } return voices; }
-export const hasVoices = () => voices == null || voices.length > 0;
-export const missingAccents = () => voices?.length ? (['us', 'gb', 'ca', 'au'] as Accent[]).filter(a => !voices!.some(v => v.language.replace('_', '-').startsWith(LANG[a][0]))) : [];
+let failed = false; // dernier enregistrement illisible, par exemple sans connexion
+export const hasVoices = () => !failed || voices == null || voices.length > 0;
 function pick(v: Voice) {
   const hit = cache.get(v); if (hit) return hit; const [a, sex] = v.split('-') as [Accent, 'f' | 'm'];
   let out = { language: LANG[a][0], pitch: sex === 'm' ? .85 : 1.08 } as { voice?: string; language: string; pitch: number };
@@ -25,7 +28,9 @@ function pick(v: Voice) {
 }
 const wait = (ms: number, sig: { dead: boolean }) => new Promise<void>(r => { const t0 = Date.now(); const i = setInterval(() => { if (sig.dead || Date.now() - t0 >= ms) { clearInterval(i); r(); } }, 100); });
 export const estimateMs = (t: string, rate = 1) => t.split(/\s+/).length / 2.6 * 1000 / rate + 500;
-function say(l: Line, rate: number, sig: { dead: boolean }) {
+async function say(l: Line, rate: number, sig: { dead: boolean }): Promise<void> {
+  if (await playClip(clipKey(l), rate, sig)) { if (!sig.dead) failed = false; return; } failed = true;
+  if (!voices) await loadVoices(); if (sig.dead) return;
   if (!hasVoices()) return wait(estimateMs(l.t, rate), sig);
   return new Promise<void>(res => {
     let done = false; const end = () => { if (!done) { done = true; clearInterval(i); res(); } }; const t0 = Date.now(), max = estimateMs(l.t, rate) * 2 + 4000;
@@ -34,13 +39,12 @@ function say(l: Line, rate: number, sig: { dead: boolean }) {
   });
 }
 let current: { dead: boolean } | null = null;
-export function stop() { if (current) current.dead = true; current = null; Speech.stop(); }
+export function stop() { if (current) current.dead = true; current = null; stopClip(); Speech.stop(); }
 /** Renvoie true si la lecture est allée au bout. */
 export async function play(lines: Line[], o: { rate?: number; from?: number; gap?: number; onLine?: (i: number) => void } = {}) {
-  stop(); const sig = { dead: false }; current = sig; if (!voices) await loadVoices();
-  for (let i = o.from ?? 0; i < lines.length; i++) { if (sig.dead) return false; o.onLine?.(i); await say(lines[i], o.rate ?? 1, sig); if (sig.dead) return false; await wait(o.gap ?? 450, sig); }
+  stop(); const sig = { dead: false }; current = sig;
+  for (let i = o.from ?? 0; i < lines.length; i++) { if (sig.dead) return false; o.onLine?.(i); if (lines[i + 1]) prefetchClip(clipKey(lines[i + 1])); await say(lines[i], o.rate ?? 1, sig); if (sig.dead) return false; await wait(o.gap ?? 450, sig); }
   return !sig.dead;
 }
 export async function pause(ms: number) { const sig = { dead: false }; current = sig; await wait(ms, sig); return !sig.dead; }
-/** Parts 1 et 2 : « A. … », « B. … » */
-export const spoken = (lines: Line[], part: number): Line[] => part > 2 ? lines : lines.map((l, i) => { const k = part === 1 ? i : i - 1; return k < 0 ? l : { ...l, t: `${'ABCD'[k]}. ${l.t}` }; });
+export { spoken };

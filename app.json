@@ -32,6 +32,13 @@
         {
           "color": "#EC6A45"
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "description": "Coach personnel TOEIC Listening & Reading",

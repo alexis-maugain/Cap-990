@@ -22,11 +22,11 @@ const Blank = ({ text, fill, ok }: { text: string; fill?: string; ok?: boolean }
 export function AudioBtn({ e, auto, after }: { e: Ex; auto: boolean; after: boolean }) {
   const [on, setOn] = useState(false), [show, setShow] = useState(false); const alive = useRef(true);
   const go = async (rate: number) => { setOn(true); await play(e.lines!, { rate, gap: 350 }); if (alive.current) setOn(false); };
-  useEffect(() => { alive.current = true; const t = auto && hasVoices() ? setTimeout(() => go(1), 350) : undefined; return () => { alive.current = false; clearTimeout(t); stop(); }; }, []);
+  useEffect(() => { alive.current = true; const t = auto ? setTimeout(() => go(1), 350) : undefined; return () => { alive.current = false; clearTimeout(t); stop(); }; }, []);
   const mute = !hasVoices();
   return <View style={{ backgroundColor: C.navy, borderRadius: 22, padding: 14, gap: 10 }}>
     <Row gap={10}><Pressable accessibilityRole="button" accessibilityLabel={on ? 'Arrêter l’audio' : 'Écouter'} onPress={() => { tap(); if (on) { stop(); setOn(false); } else go(1); }} style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center' }}><Icon n={on ? 'pause' : 'play'} c={C.deep} s={26} /></Pressable>
-      <T c={C.white} v="smallb" style={{ flex: 1 }}>{mute ? 'Aucune voix anglaise sur cet appareil. Installez-en une dans les réglages vocaux.' : on ? 'Écoutez bien…' : 'Réécoutez autant que nécessaire.'}</T>
+      <T c={C.white} v="smallb" style={{ flex: 1 }}>{mute ? 'L’audio n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.' : on ? 'Écoutez bien…' : 'Réécoutez autant que nécessaire.'}</T>
       {!mute && <Pressable accessibilityRole="button" accessibilityLabel="Écouter lentement" onPress={() => { tap(); go(.7); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: C.mid, justifyContent: 'center' }}><T v="smallb" c={C.white}>Lent</T></Pressable>}</Row>
     {mute && !after && !show && e.type !== 'gap' && <Btn kind="light" label="Lire la transcription à la place" onPress={() => setShow(true)} />}
     {(after || show) && <View style={{ gap: 4 }}>{e.lines!.map((l, i) => <T key={i} c={C.white}>{l.t}</T>)}</View>}
