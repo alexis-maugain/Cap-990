@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Cap 990",
+    "slug": "cap990",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fr.cap990.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#182B5B",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "fr.cap990.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#EC6A45"
+        }
+      ]
+    ],
+    "description": "Coach personnel TOEIC Listening & Reading",
+    "scheme": "cap990",
+    "backgroundColor": "#F5EEE1"
+  }
+}

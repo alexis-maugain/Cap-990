@@ -1,0 +1,3 @@
+project_id = "cap990"
+[functions.generate-items]
+verify_jwt = false
