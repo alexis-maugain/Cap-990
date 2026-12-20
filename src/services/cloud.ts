@@ -3,15 +3,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Group } from '../types';
-import { Data, useApp } from '../store';
+import { Data, initial, useApp } from '../store';
 import { addGroups } from '../content';
 import { estimate, skills } from '../engine/score';
 import { endurance } from '../engine/endurance';
 import { upgrade } from '../engine/migrate';
-import { merge } from './merge';
+import { combine } from './merge';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL, key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 export const cloudReady = !!(url && key);
+/** Le coach IA demande en plus la fonction serveur « coach » : à activer seulement une fois déployée. */
+export const coachReady = cloudReady && process.env.EXPO_PUBLIC_COACH === '1';
+const OWNER = 'cap990-owner'; // compte auquel appartiennent les données de cet appareil
 /** La session peut dépasser 2 Ko, limite du trousseau : on la découpe. */
 const secure = { 
   async getItem(k: string) { const n = Number(await SecureStore.getItemAsync(k + '_n')); if (!n) return null; let s = ''; for (let i = 0; i < n; i++) s += await SecureStore.getItemAsync(`${k}_${i}`) ?? ''; return s; },
@@ -24,7 +27,8 @@ const snapshot = (s: Data): Data => JSON.parse(JSON.stringify(Object.fromEntries
 export async function sync() {
   if (!sb) return false; const { data: u } = await sb.auth.getSession(); if (!u.session) return false; const id = u.session.user.id;
   const { data, error } = await sb.from('user_state').select('data').eq('user_id', id).maybeSingle(); if (error) throw error;
-  if (data?.data) useApp.getState().replace({ ...merge(useApp.getState(), upgrade(data.data as Data) as Data), draft: useApp.getState().draft });
+  const owner = await AsyncStorage.getItem(OWNER), local = useApp.getState(), draft = owner && owner !== id ? null : local.draft;
+  useApp.getState().replace({ ...combine(snapshot(local), data?.data ? upgrade(data.data as Data) as Data : null, owner, id, initial()), draft }); await AsyncStorage.setItem(OWNER, id);
   const r = await sb.from('user_state').upsert({ user_id: id, data: snapshot(useApp.getState()), updated_at: new Date().toISOString() }); if (r.error) throw r.error; return true;
 }
 let t: ReturnType<typeof setTimeout> | undefined; export const syncSoon = () => { clearTimeout(t); t = setTimeout(() => sync().catch(() => {}), 4000); };
@@ -33,7 +37,7 @@ export async function signIn(email: string, password: string, create: boolean) {
   if (r.error) throw r.error; if (!r.data.session) return 'confirm' as const; await sync(); return 'ok' as const;
 }
 export const signOut = () => sb?.auth.signOut();
-export async function deleteAccount() { if (!sb) return; const r = await sb.functions.invoke('delete-account'); if (r.error) throw r.error; await sb.auth.signOut(); }
+export async function deleteAccount() { if (!sb) return; const r = await sb.rpc('delete_my_account'); if (r.error) throw r.error; await sb.auth.signOut({ scope: 'local' }); await AsyncStorage.removeItem(OWNER); }
 /** Nouvelles questions générées puis vérifiées côté serveur. */
 export async function loadVerifiedItems() { if (!sb) return; const { data } = await sb.from('items').select('payload').eq('status', 'verified').limit(1000); if (data?.length) addGroups(data.map(x => x.payload as Group)); }
 export async function askCoach(question: string): Promise<string> {

@@ -14,3 +14,9 @@ export function merge(local: Data, remote: Data): Data {
     points: Math.max(old.points ?? 0, recent.points ?? 0), evoShown: Math.max(old.evoShown ?? 0, recent.evoShown ?? 0), gift: [old.gift ?? '', recent.gift ?? ''].sort().at(-1)!,
     badges: [...new Set([...old.badges, ...recent.badges])], claimed: [...new Set([...old.claimed, ...recent.claimed])], xp: Math.max(old.xp, recent.xp), stage: Math.max(old.stage, recent.stage), onboarded: old.onboarded || recent.onboarded };
 }
+/** Première connexion sur un appareil : les réglages du compte l'emportent, l'historique s'additionne.
+ *  Données d'un autre compte sur le même navigateur : elles ne sont jamais mélangées. */
+export function combine(local: Data, remote: Data | null, owner: string | null, id: string, blank: Data): Data {
+  if (owner && owner !== id) return remote ?? { ...blank, onboarded: true };
+  return remote ? merge(owner === id ? local : { ...local, updatedAt: 0 }, remote) : local;
+}

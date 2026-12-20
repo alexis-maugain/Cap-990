@@ -24,6 +24,6 @@ App mobile de préparation au TOEIC Listening & Reading (objectif 990). React Na
 
 ## État
 Fait : 7 parties, coach local, fiches, examen blanc, endurance, gamification, rappels, parcours des bases, vidéos avec quiz, évolutions de Nilo, affichage ordinateur.
-Écrit mais jamais déployé : `supabase/` (comptes, synchronisation, coach IA, générateur Part 5).
+Base Supabase créée (comptes, sauvegarde). Jamais déployé : coach IA et générateur Part 5 (`supabase/functions`).
 Vérifié dans un navigateur (téléphone, tablette, ordinateur). Jamais testé : sur un vrai téléphone, ni le lecteur vidéo natif (`src/ui/Video.tsx`).
 Suite : essai sur téléphone, deuxième examen, calibrage du score.

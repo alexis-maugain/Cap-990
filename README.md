@@ -32,7 +32,7 @@ Le fichier d'aperçu s'ouvre d'un double-clic, mais YouTube peut y refuser la le
 Sans cette étape, l'app fonctionne entièrement et enregistre tout sur l'appareil.
 
 1. Créer un projet Supabase (région européenne conseillée).
-2. `npx supabase link`, `npx supabase db push`, `npx supabase functions deploy`
+2. Exécuter les fichiers de `supabase/migrations` dans l'ordre (éditeur SQL du projet, ou `npx supabase db push`). Suffisant pour les comptes ; `npx supabase functions deploy` ne sert qu'au coach IA et au générateur.
 3. `npx supabase secrets set ANTHROPIC_API_KEY=… ADMIN_KEY=…`
 4. Copier `.env.example` en `.env` avec l'URL et la clé **publique** du projet.
 
